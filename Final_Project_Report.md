@@ -200,7 +200,7 @@ The proposed design organizes the movie-rental data around two clear business pr
 
 ## Submission checklist
 
-- Add all team members, student IDs, instructor, and submission date above.
+- Team names and university IDs, instructor, and submission date are listed above.
 - Keep the report and the working notebook in the same GitHub project folder.
 - Save the notebook after its successful run so the output tables and charts are included.
 - Confirm the report diagram renders on GitHub, or export the Mermaid diagram as an image if the instructor requires an image file.
