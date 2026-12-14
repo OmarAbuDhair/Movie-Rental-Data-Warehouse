@@ -61,9 +61,15 @@ A film can belong to more than one category, and each category can contain many 
 
 When category totals are calculated, a film associated with multiple categories contributes to each of them. Therefore, category subtotals can add up to more than the overall total across films. This is expected for this many-to-many relationship.
 
-### 3.5 Schema choice and model diagram
+### 3.5 Schema choice
 
 The design is a **fact constellation (galaxy) with a bridge table**: rental and payment facts share conformed dimensions, and the bridge resolves the many-to-many film-category relationship.
+
+
+
+## 4. Dimensional Model Diagram
+
+The diagram shows the fact tables, dimensions, primary keys, foreign keys, shared dimensions, and the film-category bridge.
 
 ```mermaid
 erDiagram
@@ -150,15 +156,15 @@ erDiagram
     }
 ```
 
-## 4. ETL Design
+## 5. ETL Design
 
-### 4.1 Extract
+### 5.1 Extract
 
 The source is the Sakila MySQL database. Extract `rental` and `payment` for the two transaction facts. Extract `inventory` to connect rentals and payments to films and stores. Extract `customer`, `film`, `language`, `category`, `film_category`, `store`, `staff`, `address`, `city`, and `country` to build descriptive dimensions and the film-category bridge. Extract transaction dates for the date dimension.
 
 The notebook uses SQL queries to select source fields and join related OLTP tables. It reads source query results into Pandas DataFrames with `read_sql`.
 
-### 4.2 Transform
+### 5.2 Transform
 
 - Preserve the grain: one record per rental in `fact_rental` and one record per payment in `fact_payment`.
 - Set `rental_count` and `payment_count` to 1 so event counts can be summed.
@@ -170,11 +176,11 @@ The notebook uses SQL queries to select source fields and join related OLTP tabl
 - Build date keys from rental, return, and payment dates in the full design. Date-dimension generation is described by the model but not implemented in the current notebook prototype.
 - Preserve missing return dates as null because they may represent rentals that are still open.
 
-### 4.3 Load
+### 5.3 Load
 
 Load dimensions before facts so fact records can reference the corresponding dimension keys. Load the film-category bridge after film and category. Load `fact_rental` and `fact_payment` after their dimensions. The notebook demonstrates this order and loads DataFrames into MySQL using Pandas `to_sql` with `if_exists="replace"` and `index=False`. This is a repeatable classroom prototype: each run replaces the target tables. A production incremental load would use insert/update logic and maintain surrogate-key mappings; that behavior is outside the notebook implementation.
 
-## 5. Data Quality Considerations
+## 6. Data Quality Considerations
 
 The notebook includes exploratory and post-load checks for row/column shape, data types, missing values, and duplicate rows. The ETL design should also apply these rules:
 
@@ -188,7 +194,7 @@ The notebook includes exploratory and post-load checks for row/column shape, dat
 
 Do not remove every row with a missing value: a null return date has a valid business meaning. Any duplicate removal should be based on the appropriate business key and grain, not on assumptions about whole-row equality.
 
-## 6. Conclusion
+## 7. Conclusion
 
 The proposed design organizes the movie-rental data around two clear business processes: rentals and payments. Separate fact tables preserve each process’s grain, while shared date, customer, film, store, and staff dimensions support consistent analysis. A film-category bridge represents the many-to-many category relationship without duplicating films. The ETL plan explains how the Sakila OLTP data is extracted, transformed, loaded, and checked. The notebook provides a MySQL and Pandas demonstration of the classroom ETL pattern; the date dimension and surrogate-key mapping remain part of the high-level design rather than the physical prototype.
 
